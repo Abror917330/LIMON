@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { supabase } from '@/app/lib/supabase'
+import { supabase } from '@/lib/supabase'
 import ProductCard from '@/components/ProductCard'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'

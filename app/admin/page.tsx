@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { supabase } from '@/app/lib/supabase'
+import { supabase } from '@/lib/supabase'
 import { Camera, Package, Tag, Check, Loader2, ListPlus, Scale } from 'lucide-react'
 
 export default function AdminPage() {
