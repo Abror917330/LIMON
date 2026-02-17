@@ -7,8 +7,8 @@ import Footer from '@/components/Footer'
 import ProductCard from '@/components/ProductCard'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
-import { 
-  Apple, Leaf, Droplets, Croissant, LayoutGrid, 
+import {
+  Apple, Leaf, Droplets, Croissant, LayoutGrid,
   Flame, ArrowRight, Truck, ShieldCheck, Zap, Search
 } from 'lucide-react'
 
@@ -49,7 +49,7 @@ export default function Home() {
 
   return (
     <main className="h-screen max-w-xl mx-auto bg-white relative flex flex-col overflow-hidden font-sans border-x border-slate-100">
-      
+
       {/* 1. HEADER */}
       <div className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-slate-50">
         <Header />
@@ -57,7 +57,7 @@ export default function Home() {
 
       {/* 2. SCROLLABLE CONTENT */}
       <div className="flex-1 overflow-y-auto no-scrollbar pb-32">
-        
+
         {/* --- MAIN BANNER SLIDER --- */}
         <div className="px-5 py-4 overflow-hidden">
           <div className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory">
@@ -121,9 +121,9 @@ export default function Home() {
               </div>
               {/* Rasm endi tiniq va o'ng tomonda chiroyli turadi */}
               <div className="absolute right-[-20px] top-1/2 -translate-y-1/2 w-44 h-44">
-                <img 
-                  src={promoBanners[0].image_url} 
-                  className="w-full h-full object-contain drop-shadow-[0_20px_30px_rgba(250,204,21,0.3)]" 
+                <img
+                  src={promoBanners[0].image_url}
+                  className="w-full h-full object-contain drop-shadow-[0_20px_30px_rgba(250,204,21,0.3)]"
                   alt="promo"
                 />
               </div>
@@ -167,6 +167,7 @@ export default function Home() {
             popularProducts.map((p) => (
               <ProductCard
                 key={p.id}
+                id={p.id}           // Mana shu qatorni qo'shing
                 title={p.title}
                 price={p.price}
                 salePrice={p.sale_price}

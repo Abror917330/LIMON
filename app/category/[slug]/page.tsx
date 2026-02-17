@@ -46,8 +46,8 @@ export default function CategoryPage() {
                 {/* --- Навигация и Заголовок --- */}
                 <div className="flex items-center justify-between mb-10">
                     <div className="flex items-center gap-5">
-                        <button 
-                            onClick={() => router.back()} 
+                        <button
+                            onClick={() => router.back()}
                             className="p-4 bg-slate-50 text-slate-900 rounded-[1.5rem] hover:bg-yellow-400 hover:shadow-lg hover:shadow-yellow-100 transition-all active:scale-90 group"
                         >
                             <ArrowLeft size={20} strokeWidth={3} className="group-hover:-translate-x-1 transition-transform" />
@@ -68,9 +68,9 @@ export default function CategoryPage() {
                 <AnimatePresence mode="wait">
                     {loading ? (
                         /* Качественный Loader */
-                        <motion.div 
-                            initial={{ opacity: 0 }} 
-                            animate={{ opacity: 1 }} 
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             className="flex flex-col items-center justify-center py-40"
                         >
@@ -82,7 +82,7 @@ export default function CategoryPage() {
                         </motion.div>
                     ) : products.length > 0 ? (
                         /* Сетка товаров с анимацией появления */
-                        <motion.div 
+                        <motion.div
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             className="grid grid-cols-2 gap-x-4 gap-y-8"
@@ -95,6 +95,8 @@ export default function CategoryPage() {
                                     transition={{ delay: index * 0.05 }}
                                 >
                                     <ProductCard
+                                        key={p.id}
+                                        id={p.id}           // Mana shu qatorni qo'shing
                                         title={p.title}
                                         price={p.price}
                                         salePrice={p.sale_price}
@@ -106,7 +108,7 @@ export default function CategoryPage() {
                         </motion.div>
                     ) : (
                         /* Красивое пустое состояние */
-                        <motion.div 
+                        <motion.div
                             initial={{ opacity: 0, scale: 0.9 }}
                             animate={{ opacity: 1, scale: 1 }}
                             className="text-center py-20 px-10 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200 flex flex-col items-center"
@@ -120,7 +122,7 @@ export default function CategoryPage() {
                             <p className="text-slate-400 font-medium text-xs mt-3 leading-relaxed">
                                 К сожалению, в категории <span className="text-yellow-600 font-bold">"{cleanTitle}"</span> товаров пока нет.
                             </p>
-                            <button 
+                            <button
                                 onClick={() => router.push('/')}
                                 className="mt-10 px-8 py-4 bg-slate-900 text-white rounded-[1.5rem] font-black text-[10px] uppercase tracking-widest active:scale-95 transition-all shadow-xl shadow-slate-200"
                             >
