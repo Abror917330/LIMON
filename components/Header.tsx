@@ -1,180 +1,187 @@
 'use client'
-import { useState } from 'react'
-import { ShoppingBasket, Search, Menu, X, Home, Info, MapPin, Phone, Apple, Leaf, Droplets, Croissant, ArrowLeft } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { 
+    ShoppingBasket, Menu, X, Home, Info, Heart,
+    MapPin, Phone, Apple, Leaf, Droplets, Croissant, ArrowLeft, Star, Download
+} from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Link from 'next/link'
-
-const menuCats = [
-    { name: 'Фрукты', slug: 'фрукты', icon: <Apple size={18} /> },
-    { name: 'Овощи', slug: 'овощи', icon: <Leaf size={18} /> },
-    { name: 'Напитки', slug: 'напитки', icon: <Droplets size={18} /> },
-    { name: 'Хлеб', slug: 'хлеб', icon: <Croissant size={18} /> },
-]
+import { useRouter } from 'next/navigation'
+import { useFavoriteStore } from '@/store/useFavoriteStore'
 
 export default function Header() {
     const [isOpen, setIsOpen] = useState(false)
-    const [isSearchOpen, setIsSearchOpen] = useState(false) // Qidiruv holati
-    const [searchQuery, setSearchQuery] = useState('')
+    const router = useRouter()
+    
+    const favorites = useFavoriteStore((state) => state.favorites)
+    
+    // PWA stats
+    const [deferredPrompt, setDeferredPrompt] = useState<any>(null)
+    const [showInstallBanner, setShowInstallBanner] = useState(false)
+
+    useEffect(() => {
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            setDeferredPrompt(e);
+            if (!isStandalone) {
+                const timer = setTimeout(() => setShowInstallBanner(true), 3000);
+                return () => clearTimeout(timer);
+            }
+        });
+    }, []);
+
+    const handleInstallClick = async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') setShowInstallBanner(false);
+        setDeferredPrompt(null);
+    };
 
     return (
-        <header className="sticky top-0 z-50 bg-white border-b-2 border-yellow-400 shadow-md h-20">
-            <div className="max-w-xl mx-auto px-4 h-full relative flex items-center justify-between">
-
-                <AnimatePresence mode="wait">
-                    {!isSearchOpen ? (
-                        /* ODDIY LOGO VA MENU QISMI */
-                        <motion.div
-                            key="logo-part"
-                            initial={{ opacity: 0, y: -10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: 10 }}
-                            className="flex items-center justify-between w-full"
-                        >
-                            <Link href="/" className="flex items-center gap-2">
-                                <div className="bg-yellow-400 p-2 rounded-xl shadow-sm">
-                                    <ShoppingBasket size={24} className="text-slate-900" />
+        <>
+            {/* --- 1. PWA INSTALL BANNER --- */}
+            <AnimatePresence>
+                {showInstallBanner && (
+                    <motion.div 
+                        initial={{ y: -100, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        exit={{ y: -100, opacity: 0 }}
+                        className="fixed top-0 left-0 right-0 z-[200] p-4 max-w-xl mx-auto"
+                    >
+                        <div className="bg-slate-900/95 text-white p-4 rounded-[2rem] shadow-2xl flex items-center justify-between border border-white/10 backdrop-blur-xl">
+                            <div className="flex items-center gap-3">
+                                <div className="bg-yellow-400 p-2.5 rounded-2xl text-slate-900 shadow-lg shadow-yellow-400/20">
+                                    <ShoppingBasket size={20} />
                                 </div>
-                                <span className="text-2xl font-black tracking-tighter text-slate-900 uppercase italic">
-                                    LIMON<span className="text-green-600">.SHOP</span>
-                                </span>
-                            </Link>
-
-                            <div className="flex items-center gap-2">
-                                <Link
-                                    href="/search"
-                                    className="p-3 bg-yellow-50 text-yellow-600 rounded-2xl hover:bg-yellow-400 hover:text-yellow-900 transition-all active:scale-90"
+                                <div>
+                                    <p className="text-[11px] font-black text-yellow-400 uppercase tracking-wider">Установить Limon Shop</p>
+                                    <p className="text-[9px] text-slate-300 font-medium">Для быстрого заказа с экрана</p>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-1">
+                                <button 
+                                    onClick={handleInstallClick}
+                                    className="bg-white text-slate-900 px-4 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-tighter active:scale-90 transition-all shadow-lg"
                                 >
-                                    <Search size={22} strokeWidth={3} />
-                                </Link>
-                                <button
-                                    onClick={() => setIsOpen(true)}
-                                    className="p-2 bg-slate-900 text-white rounded-xl shadow-lg"
-                                >
-                                    <Menu size={24} />
+                                    Установить
+                                </button>
+                                <button onClick={() => setShowInstallBanner(false)} className="p-2 text-slate-400 active:scale-75 transition-transform">
+                                    <X size={20} />
                                 </button>
                             </div>
-                        </motion.div>
-                    ) : (
-                        /* QIDIRUV INPUTI OCHILGANDA */
-                        <motion.div
-                            key="search-part"
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.95 }}
-                            className="flex items-center gap-3 w-full"
-                        >
-                            <button
-                                onClick={() => setIsSearchOpen(false)}
-                                className="p-2 text-slate-400 hover:text-slate-900"
-                            >
-                                <ArrowLeft size={24} />
-                            </button>
-                            <div className="relative flex-1">
-                                <input
-                                    autoFocus
-                                    type="text"
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                    placeholder="Что ищем сегодня?"
-                                    className="w-full bg-slate-100 border-none rounded-2xl py-3 px-5 text-base font-bold text-slate-900 focus:ring-2 focus:ring-yellow-400 outline-none"
-                                />
-                            </div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-            </div>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
 
-            {/* Hamburger Menu Side Bar */}
+            {/* --- 2. HEADER --- */}
+            <header className="sticky top-0 z-[100] bg-white/90 backdrop-blur-md border-b border-slate-100 h-20 w-full">
+                <div className="max-w-xl mx-auto px-5 h-full flex items-center justify-between">
+                    <Link href="/" className="flex items-center gap-3 active:scale-95 transition-transform">
+                        <div className="bg-yellow-400 p-2.5 rounded-[1.2rem] shadow-lg shadow-yellow-200">
+                            <ShoppingBasket size={22} className="text-slate-900" />
+                        </div>
+                        <div className="flex flex-col text-left">
+                            <span className="text-xl font-black text-slate-900 tracking-tighter leading-none uppercase italic">ЛИМОН</span>
+                            <span className="text-[10px] font-bold text-green-600 uppercase tracking-widest mt-1">Магазин</span>
+                        </div>
+                    </Link>
+                    
+                    <div className="flex items-center gap-1">
+                        <Link href="/favorites" className="relative p-3 text-slate-400 hover:text-red-500 transition-all active:scale-75">
+                            <Heart 
+                                size={24} 
+                                className={favorites.length > 0 ? "text-red-500" : ""} 
+                                fill={favorites.length > 0 ? "currentColor" : "none"} 
+                            />
+                            {favorites.length > 0 && (
+                                <motion.span 
+                                    initial={{ scale: 0 }} animate={{ scale: 1 }}
+                                    className="absolute top-2 right-2 bg-red-500 text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center border-2 border-white shadow-sm"
+                                >
+                                    {favorites.length}
+                                </motion.span>
+                            )}
+                        </Link>
+
+                        <button 
+                            onClick={() => setIsOpen(true)} 
+                            className="p-3 bg-slate-900 text-white rounded-2xl shadow-xl shadow-slate-200 active:scale-90 transition-all ml-1"
+                        >
+                            <Menu size={22} />
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            {/* --- 3. ГАМБУРГЕР МЕНЮ --- */}
             <AnimatePresence>
                 {isOpen && (
-                    <>
+                    <div className="fixed inset-0 z-[99999] h-[90vh] w-full overflow-hidden">
                         <motion.div
-                            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
                             onClick={() => setIsOpen(false)}
-                            className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[140]"
+                            className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
                         />
 
                         <motion.div
-                            initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
+                            initial={{ x: '100%' }}
+                            animate={{ x: 0 }}
+                            exit={{ x: '100%' }}
                             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                            className="fixed right-0 top-0 h-screen w-[85%] bg-white z-[150] shadow-2xl flex flex-col rounded-l-[2.5rem] overflow-hidden"
+                            className="absolute right-0 top-0 h-full w-[85%] bg-white shadow-2xl flex flex-col rounded-l-[2.5rem] overflow-hidden"
                         >
-                            {/* Menyu Tepasi - Brending */}
-                            <div className="p-8 bg-yellow-400">
-                                <div className="flex justify-between items-start mb-4">
-                                    <div className="bg-white p-3 rounded-2xl shadow-xl shadow-yellow-600/20">
-                                        <ShoppingBasket size={28} className="text-yellow-500" />
-                                    </div>
-                                    <button
-                                        onClick={() => setIsOpen(false)}
-                                        className="p-2 bg-slate-900 text-white rounded-xl active:scale-90"
+                            <div className="p-8 bg-gradient-to-br from-yellow-400 to-yellow-500 relative shrink-0">
+                                <button onClick={() => setIsOpen(false)} className="absolute top-6 right-6 p-2 bg-white/20 hover:bg-white/40 text-slate-900 rounded-xl transition-colors"><X size={24} /></button>
+                                <div className="bg-white/20 w-fit p-3 rounded-2xl mb-4"><Star className="text-white" fill="white" size={20} /></div>
+                                <h2 className="text-2xl font-black text-slate-900 uppercase italic leading-none">Limon<span className="text-white">.Shop</span></h2>
+                                <p className="text-[10px] font-bold text-yellow-900/60 uppercase tracking-widest mt-2">Свежесть в каждом заказе</p>
+                            </div>
+
+                            <div className="flex-1 overflow-y-auto px-6 py-8 space-y-4 bg-white">
+                                <nav className="space-y-3">
+                                    {[
+                                        { icon: <Home size={20} />, label: 'Главная страница', href: '/', color: 'text-yellow-500' },
+                                        { icon: <Heart size={20} />, label: 'Избранное', href: '/favorites', color: 'text-red-500' },
+                                        { icon: <Info size={20} />, label: 'О магазине', href: '/about', color: 'text-green-500' },
+                                        { icon: <MapPin size={20} />, label: 'Зона доставки', href: '/map', color: 'text-blue-500' }
+                                    ].map((item, i) => (
+                                        <Link key={i} href={item.href} onClick={() => setIsOpen(false)} className="flex items-center gap-4 p-4 bg-slate-50 hover:bg-slate-100 rounded-[1.8rem] transition-all group active:scale-95">
+                                            <span className={`${item.color} group-hover:scale-110 transition-transform`}>{item.icon}</span>
+                                            <span className="font-black text-slate-800 italic text-sm">{item.label}</span>
+                                        </Link>
+                                    ))}
+                                </nav>
+
+                                {showInstallBanner && (
+                                    <button 
+                                        onClick={() => { handleInstallClick(); setIsOpen(false); }}
+                                        className="w-full flex items-center justify-center gap-3 p-5 bg-yellow-400 rounded-[1.8rem] text-slate-900 active:scale-95 transition-all shadow-lg shadow-yellow-100 mt-4"
                                     >
-                                        <X size={24} />
+                                        <Download size={20} strokeWidth={3} />
+                                        <span className="font-black text-[11px] uppercase tracking-wider">Установить приложение</span>
                                     </button>
-                                </div>
-                                <h2 className="font-black text-slate-900 text-2xl uppercase italic leading-none">LIMON<span className="text-white">.SHOP</span></h2>
-                                <p className="text-[10px] font-bold text-yellow-900 uppercase tracking-[0.2em] mt-2 opacity-70">Свежесть в каждом заказе</p>
+                                )}
                             </div>
 
-                            {/* Menyu Ichidagi Linklar */}
-                            <div className="flex-1 overflow-y-auto p-6 space-y-8 bg-white">
-
-                                {/* ASOSIY NAVIGATION */}
-                                <div className="space-y-3">
-                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2">Основные</p>
-                                    <nav className="space-y-2">
-                                        <Link href="/" onClick={() => setIsOpen(false)} className="flex items-center gap-4 p-4 bg-slate-50 text-slate-900 rounded-2xl font-black hover:bg-yellow-50 border-2 border-transparent hover:border-yellow-200 transition-all">
-                                            <Home size={20} className="text-yellow-500" /> ГЛАВНАЯ
-                                        </Link>
-                                        <Link href="/about" onClick={() => setIsOpen(false)} className="flex items-center gap-4 p-4 bg-slate-50 text-slate-900 rounded-2xl font-black hover:bg-green-50 border-2 border-transparent hover:border-green-200 transition-all">
-                                            <Info size={20} className="text-green-500" /> О НАС
-                                        </Link>
-                                        <Link href="/map" onClick={() => setIsOpen(false)} className="flex items-center gap-4 p-4 bg-slate-50 text-slate-900 rounded-2xl font-black hover:bg-blue-50 border-2 border-transparent hover:border-blue-200 transition-all">
-                                            <MapPin size={20} className="text-blue-500" /> КАРТА ДОСТАВКИ
-                                        </Link>
-                                    </nav>
-                                </div>
-
-                                {/* KATEGORIYALAR SEKSIYASI */}
-                                <div className="pt-2">
-                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4 px-2">Категории продуктов</p>
-                                    <div className="grid grid-cols-1 gap-2">
-                                        {menuCats.map(cat => (
-                                            <Link
-                                                key={cat.slug}
-                                                href={`/category/${cat.slug}`}
-                                                onClick={() => setIsOpen(false)}
-                                                className="flex items-center justify-between p-4 bg-white border-2 border-slate-100 rounded-2xl text-sm font-black text-slate-800 hover:bg-yellow-400 hover:border-yellow-400 transition-all group"
-                                            >
-                                                <div className="flex items-center gap-4">
-                                                    <span className="bg-slate-50 p-2 rounded-xl group-hover:bg-white transition-colors">{cat.icon}</span>
-                                                    <span className="uppercase tracking-tighter">{cat.name}</span>
-                                                </div>
-                                                <ArrowLeft size={16} className="rotate-180 text-slate-300 group-hover:text-slate-900" />
-                                            </Link>
-                                        ))}
+                            <div className="p-6 bg-slate-50 border-t border-slate-100 shrink-0 pb-10">
+                                <a href="tel:+996557559491" className="flex items-center justify-between bg-slate-900 text-white p-5 rounded-[2.2rem] shadow-xl active:scale-95 transition-transform">
+                                    <div className="flex items-center gap-3">
+                                        <div className="bg-yellow-400 p-2 rounded-xl text-slate-900"><Phone size={18} fill="currentColor" /></div>
+                                        <span className="font-black text-sm italic tracking-tighter">+996 557 559 491</span>
                                     </div>
-                                </div>
-
-                                {/* KONTAKTLAR (Pastki qism chiroyli chiqishi uchun) */}
-                                <div className="p-6 bg-slate-900 rounded-[2rem] text-white">
-                                    <p className="text-[9px] font-black text-yellow-400 uppercase tracking-[0.2em] mb-3">Нужна помощь?</p>
-                                    <a href="tel:+998901234567" className="flex items-center gap-3 mb-2">
-                                        <Phone size={18} className="text-white" />
-                                        <span className="font-bold text-sm">+998 90 123 45 67</span>
-                                    </a>
-                                    <p className="text-slate-400 text-[11px]">Работаем 24/7 для вас</p>
-                                </div>
-                            </div>
-
-                            {/* Eng pastki qism */}
-                            <div className="p-6 bg-slate-50 text-center">
-                                <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.3em]">Version 1.0.2</p>
+                                    <ArrowLeft size={18} className="rotate-180 opacity-30" />
+                                </a>
                             </div>
                         </motion.div>
-                    </>
+                    </div>
                 )}
             </AnimatePresence>
-        </header>
+        </>
     )
 }
